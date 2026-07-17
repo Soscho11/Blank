@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>for you</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Quicksand:wght@400;500;600;700&display=swap');
+
+  :root{
+    --bg-deep: #2a1a33;
+    --bg-deep-2: #3a2142;
+    --blush: #ffd9e3;
+    --blush-soft: #ffeef1;
+    --rose: #e0678c;
+    --rose-deep: #c14b74;
+    --gold: #e9b96e;
+    --leaf: #7fa77a;
+    --ink: #3a1f2e;
+    --cream: #fbf1ec;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; -webkit-tap-highlight-color: transparent; }
+
+  html,body{
+    height:100%;
+    background: radial-gradient(120% 100% at 50% 0%, var(--bg-deep-2) 0%, var(--bg-deep) 55%, #1c1024 100%);
+    background-size: 160% 160%;
+    font-family: 'Quicksand', sans-serif;
+    color: var(--cream);
+    overscroll-behavior: none;
+    animation: driftBg 14s ease-in-out infinite;
+  }
+  @keyframes driftBg{
+    0%,100%{ background-position: 50% 0%; }
+    50%{ background-position: 42% 12%; }
+  }
+
+  #stars{
+    position: fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+  }
+  #stars span{
+    position:absolute; width:2px; height:2px; background: rgba(255,255,255,0.7);
+    border-radius:50%; animation: twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle{ 0%,100%{opacity:.15} 50%{opacity:.9} }
+
+  .petal-drift{
+    position: fixed; bottom:-30px; z-index:0; pointer-events:none;
+    opacity:0; animation: driftUp linear forwards;
+    filter: drop-shadow(0 0 4px rgba(224,103,140,0.3));
+  }
+  @keyframes driftUp{
+    0%{ opacity:0; transform: translateY(0) translateX(0) rotate(0deg); }
+    10%{ opacity:.8; }
+    90%{ opacity:.6; }
+    100%{ opacity:0; transform: translateY(-100vh) translateX(var(--drift-x, 30px)) rotate(360deg); }
+  }
+
+  .app{
+    position: relative; z-index:1;
+    max-width: 460px; margin: 0 auto;
+    min-height: 100vh;
+    display:flex; flex-direction:column;
+    padding: 28px 22px 34px;
+  }
+
+  /* progress stem */
+  .stem-wrap{
+    display:flex; align-items:center; justify-content:center;
+    gap:8px; margin-bottom: 18px;
+  }
+  .dot{
+    width:7px; height:7px; border-radius:50%;
+    background: rgba(255,255,255,0.25);
+    transition: all .4s ease;
+  }
+  .dot.active{ background: var(--gold); transform: scale(1.3); box-shadow:0 0 8px var(--gold); }
+  .dot.done{ background: var(--rose); }
+
+  .scene{
+    flex:1;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    animation: rise .6s ease both;
+  }
+  .scene.active{ display:flex; }
+
+  @keyframes rise{
+    from{ opacity:0; transform: translateY(18px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  .eyebrow{
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 14px; opacity:.85;
+  }
+
+  h1{
+    font-family:'Playfair Display', serif;
+    font-weight:600;
+    font-size: 30px;
+    line-height:1.25;
+    color: var(--cream);
+    margin-bottom: 14px;
+  }
+  h1 em{ color: var(--rose); font-style: italic; }
+  h1 .word{
+    display:inline-block; opacity:0; transform: translateY(10px);
+    animation: wordIn .5s ease forwards;
+  }
+  @keyframes wordIn{ to{ opacity:1; transform: translateY(0); } }
+
+  p.body-text{
+    font-size: 16px;
+    line-height:1.7;
+    color: rgba(251,241,236,0.85);
+    max-width: 340px;
+    margin: 0 auto 8px;
+  }
+
+  .flower-stage{
+    width: 220px; height: 220px;
+    margin: 6px auto 20px;
+    position: relative;
+    animation: breathe 4.5s ease-in-out infinite;
+    transform-origin: 50% 85%;
+  }
+  @keyframes breathe{
+    0%,100%{ transform: rotate(0deg) scale(1); }
+    50%{ transform: rotate(1.2deg) scale(1.02); }
+  }
+  .final-heart{
+    animation: heartbeat 1.8s ease-in-out infinite;
+    transform-origin: 50% 55%;
+  }
+  @keyframes heartbeat{
+    0%,100%{ transform: scale(1); }
+    15%{ transform: scale(1.07); }
+    30%{ transform: scale(1); }
+    45%{ transform: scale(1.04); }
+    60%{ transform: scale(1); }
+  }
+
+  .letter{
+    background: var(--blush-soft);
+    color: var(--ink);
+    border-radius: 18px;
+    padding: 26px 22px;
+    text-align: left;
+    font-family: 'Playfair Display', serif;
+    font-size: 16.5px;
+    line-height: 1.75;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    min-height: 120px;
+    white-space: pre-wrap;
+  }
+  .letter .cursor{
+    display:inline-block; width:2px; height:1em; background: var(--rose-deep);
+    vertical-align: -2px; animation: blink 1s step-start infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .reason-card{
+    background: linear-gradient(160deg, var(--blush) 0%, var(--blush-soft) 100%);
+    color: var(--ink);
+    border-radius: 20px;
+    padding: 22px 20px;
+    width: 100%;
+    max-width: 320px;
+    box-shadow: 0 16px 32px rgba(0,0,0,0.3);
+    position: relative;
+    min-height: 150px;
+    display:flex; align-items:center; justify-content:center;
+    cursor: pointer;
+    transition: transform .12s ease;
+  }
+  .reason-card:active{ transform: scale(0.97); }
+  .reason-card.swap p{ animation: cardSwap .4s ease; }
+  @keyframes cardSwap{
+    0%{ opacity:0; transform: translateX(16px) rotate(1deg); }
+    100%{ opacity:1; transform: translateX(0) rotate(0deg); }
+  }
+  .reason-card .num{
+    position:absolute; top:14px; left:16px;
+    font-family:'Playfair Display', serif; font-style:italic;
+    color: var(--rose); font-size:13px; opacity:.7;
+  }
+  .reason-card p{
+    font-family:'Playfair Display', serif;
+    font-size: 18px; font-weight:500; line-height:1.5;
+  }
+
+  .btn{
+    position: relative; overflow:hidden;
+    appearance:none; border:none; cursor:pointer;
+    background: var(--rose-deep);
+    color: var(--cream);
+    font-family:'Quicksand', sans-serif;
+    font-weight:700; font-size:15px;
+    padding: 14px 30px;
+    border-radius: 999px;
+    margin-top: 26px;
+    box-shadow: 0 10px 24px rgba(193,75,116,0.4);
+    transition: transform .15s ease, box-shadow .15s ease;
+    animation: pulseGlow 2.6s ease-in-out infinite;
+  }
+  @keyframes pulseGlow{
+    0%,100%{ box-shadow: 0 10px 24px rgba(193,75,116,0.4); }
+    50%{ box-shadow: 0 10px 30px rgba(193,75,116,0.75), 0 0 0 6px rgba(193,75,116,0.08); }
+  }
+  .btn:active{ transform: scale(0.96); box-shadow: 0 6px 14px rgba(193,75,116,0.35); }
+  .btn.ghost{
+    background: transparent; border: 1.5px solid rgba(251,241,236,0.4);
+    color: rgba(251,241,236,0.8); box-shadow:none; margin-top:12px;
+    animation: none;
+  }
+  .ripple{
+    position:absolute; border-radius:50%; background: rgba(255,255,255,0.55);
+    transform: scale(0); animation: rippleOut .55s ease-out forwards;
+    pointer-events:none;
+  }
+  @keyframes rippleOut{ to{ transform: scale(3); opacity:0; } }
+
+  .tap-hint{
+    margin-top: 14px; font-size: 12px; color: rgba(251,241,236,0.45);
+    letter-spacing: 1px;
+  }
+
+  .swap-btns{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+
+  /* final scene */
+  .final-heart{ width: 180px; margin: 10px auto 8px; }
+  .signature{
+    font-family:'Playfair Display', serif; font-style: italic;
+    color: var(--gold); font-size: 15px; margin-top: 22px;
+  }
+
+  .confetti{
+    position: fixed; top:-10px; z-index: 5; pointer-events:none;
+    font-size: 20px; animation: fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform: translateY(115vh) rotate(360deg); opacity: 0; }
+  }
+
+  #petal-count{ display:none; }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<div class="app">
+
+  <div class="stem-wrap" id="dots"></div>
+
+  <!-- SCENE 0 : opening -->
+  <div class="scene active" data-scene="0">
+    <div class="eyebrow">a small thing, for you</div>
+    <div class="flower-stage"><svg id="flower0" viewBox="0 0 220 220"></svg></div>
+    <h1>I know you're <em>angry</em>,<br>and I know you're <em>sad</em>.</h1>
+    <p class="body-text">Both of those are fair. I'm not here to talk you out of how you feel — I just want to walk through a few things with you, one at a time.</p>
+    <button class="btn" onclick="next()">Okay, show me</button>
+  </div>
+
+  <!-- SCENE 1 : the apology, typewriter -->
+  <div class="scene" data-scene="1">
+    <div class="eyebrow">first, the important part</div>
+    <div class="letter" id="letterBox"></div>
+    <button class="btn" id="s1btn" style="display:none" onclick="next()">Keep going</button>
+  </div>
+
+  <!-- SCENE 2 : reasons carousel -->
+  <div class="scene" data-scene="2">
+    <div class="eyebrow" id="reasonEyebrow">why you, still</div>
+    <div class="reason-card">
+      <span class="num" id="reasonNum">01</span>
+      <p id="reasonText"></p>
+    </div>
+    <div class="tap-hint" id="reasonHint">tap the card for the next one →</div>
+    <button class="btn" id="s2btn" style="display:none" onclick="next()">There's more</button>
+  </div>
+
+  <!-- SCENE 3 : the ask -->
+  <div class="scene" data-scene="3">
+    <div class="eyebrow">last thing</div>
+    <h1>I'm not asking you to <em>not</em> be upset.</h1>
+    <p class="body-text">I'm asking for a little time to actually make it right — in person, not through a screen. Can we talk?</p>
+    <div class="swap-btns">
+      <button class="btn" onclick="next()">Yes, let's talk</button>
+      <button class="btn ghost" onclick="notYet()">I need a bit more time</button>
+    </div>
+    <p class="body-text" id="notYetMsg" style="display:none; margin-top:16px; font-size:14px; opacity:.8;">That's okay. Take the time you need — I'll be here when you're ready. This isn't going anywhere.</p>
+  </div>
+
+  <!-- SCENE 4 : final bloom -->
+  <div class="scene" data-scene="4">
+    <div class="final-heart"><svg id="flowerFinal" viewBox="0 0 220 220"></svg></div>
+    <h1>Thank you<br>for hearing me out.</h1>
+    <p class="body-text">I love you. I'm sorry. And I mean both of those, all the way through.</p>
+    <div class="signature">— always, me</div>
+  </div>
+
+</div>
+
+<script>
+/* ---------- flower SVG (grows petal by petal) ---------- */
+function drawFlower(svgEl, petalCount, bloom){
+  const cx=110, cy=120, petalLen = bloom?58:46, petalW = bloom?30:24;
+  const colors = ['#e0678c','#eb84a1','#f2a4b8','#e9b96e','#d46a8f','#f2c7d3'];
+  let html = '';
+  // stem
+  html += `<path d="M110 220 C 108 170, 112 150, 110 130" stroke="#7fa77a" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  html += `<path d="M110 190 C 95 190, 88 178, 90 168" stroke="#7fa77a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  const total = 6;
+  for(let i=0;i<Math.min(petalCount,total);i++){
+    const angle = (i/total)*360 - 90;
+    const rad = angle*Math.PI/180;
+    const x = cx + Math.cos(rad)*petalLen*0.55;
+    const y = cy + Math.sin(rad)*petalLen*0.55;
+    html += `<ellipse cx="${x}" cy="${y}" rx="${petalW/2}" ry="${petalLen/2}"
+      transform="rotate(${angle} ${x} ${y})"
+      fill="${colors[i%colors.length]}" opacity="0"
+      style="animation: petalIn .5s ease forwards; animation-delay:${i*0.12}s"/>`;
+  }
+  html += `<circle cx="${cx}" cy="${cy}" r="${bloom?20:14}" fill="#e9b96e" opacity="0" style="animation: petalIn .5s ease forwards; animation-delay:.1s"/>`;
+  if(bloom){
+    html += `<path d="M104 116 c 2 -6 10 -6 6 0 c 4 -6 12 -6 6 4 c -4 6 -12 10 -12 10 c 0 0 -8 -4 -12 -10 c -6 -10 2 -10 6 -4 z" fill="#c14b74" opacity="0" style="animation: petalIn .5s ease forwards; animation-delay:.6s" transform="translate(0,-2) scale(0.9) translate(11,12)"/>`;
+  }
+  svgEl.innerHTML = html + `<style>@keyframes petalIn{to{opacity:1}}</style>`;
+}
+drawFlower(document.getElementById('flower0'), 3, false);
+
+/* ---------- word-by-word heading reveal ---------- */
+function animateHeading(h1){
+  if(!h1 || h1.dataset.wrapped) { replay(h1); return; }
+  h1.dataset.wrapped = '1';
+  const nodes = Array.from(h1.childNodes);
+  h1.innerHTML = '';
+  let delay = 0;
+  nodes.forEach(node=>{
+    if(node.nodeType === Node.TEXT_NODE){
+      node.textContent.split(/(\s+)/).forEach(chunk=>{
+        if(chunk.trim()===''){ h1.appendChild(document.createTextNode(chunk)); return; }
+        const span = document.createElement('span');
+        span.className='word'; span.textContent = chunk;
+        span.style.animationDelay = delay+'s';
+        delay += 0.07;
+        h1.appendChild(span);
+      });
+    } else {
+      const em = document.createElement('em');
+      em.textContent = node.textContent;
+      const span = document.createElement('span');
+      span.className='word'; span.appendChild(em);
+      span.style.animationDelay = delay+'s';
+      delay += 0.07;
+      h1.appendChild(span);
+    }
+  });
+}
+function replay(h1){
+  if(!h1) return;
+  h1.querySelectorAll('.word').forEach((w,i)=>{
+    w.style.animation='none'; void w.offsetWidth;
+    w.style.animation=''; w.style.animationDelay = (i*0.07)+'s';
+  });
+}
+document.querySelectorAll('.scene h1').forEach(animateHeading);
+
+/* ---------- ambient floating petals ---------- */
+const petalEmojis = ['🌸','🌷','✨'];
+function spawnPetal(){
+  const el = document.createElement('div');
+  el.className = 'petal-drift';
+  el.textContent = petalEmojis[Math.floor(Math.random()*petalEmojis.length)];
+  el.style.left = Math.random()*100 + 'vw';
+  el.style.fontSize = (12 + Math.random()*10) + 'px';
+  el.style.setProperty('--drift-x', (Math.random()*60-30)+'px');
+  el.style.animationDuration = (9 + Math.random()*6) + 's';
+  document.getElementById('stars').appendChild(el);
+  setTimeout(()=>el.remove(), 16000);
+}
+setInterval(spawnPetal, 2200);
+spawnPetal();
+
+/* ---------- button ripple ---------- */
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.btn');
+  if(!btn) return;
+  const rect = btn.getBoundingClientRect();
+  const r = document.createElement('span');
+  const size = Math.max(rect.width, rect.height);
+  r.className = 'ripple';
+  r.style.width = r.style.height = size+'px';
+  r.style.left = (e.clientX - rect.left - size/2)+'px';
+  r.style.top = (e.clientY - rect.top - size/2)+'px';
+  btn.appendChild(r);
+  setTimeout(()=>r.remove(), 600);
+});
+
+/* ---------- scene / progress control ---------- */
+const scenes = document.querySelectorAll('.scene');
+const dotsWrap = document.getElementById('dots');
+let current = 0;
+scenes.forEach((_,i)=>{
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' active':'');
+  dotsWrap.appendChild(d);
+});
+
+function updateDots(){
+  const dots = dotsWrap.querySelectorAll('.dot');
+  dots.forEach((d,i)=>{
+    d.classList.remove('active','done');
+    if(i<current) d.classList.add('done');
+    if(i===current) d.classList.add('active');
+  });
+}
+
+function next(){
+  if(current >= scenes.length-1) return;
+  scenes[current].classList.remove('active');
+  current++;
+  scenes[current].classList.add('active');
+  updateDots();
+  onEnterScene(current);
+}
+
+function onEnterScene(i){
+  if(i===1) typeLetter();
+  if(i===2) startReasons();
+  if(i===4) { drawFlower(document.getElementById('flowerFinal'), 6, true); burstConfetti(); }
+}
+
+/* ---------- scene 1: typewriter letter ---------- */
+const letterText = `I keep replaying it, and I don't like how I handled it.
+
+You didn't deserve to feel dismissed, or like your feelings were an inconvenience. That's on me, not on you.
+
+I'm sorry. Really.`;
+function typeLetter(){
+  const box = document.getElementById('letterBox');
+  const btn = document.getElementById('s1btn');
+  box.innerHTML = '';
+  btn.style.display = 'none';
+  let i = 0;
+  const cursor = '<span class="cursor"></span>';
+  function tick(){
+    if(i <= letterText.length){
+      box.innerHTML = letterText.slice(0,i) + cursor;
+      i++;
+      setTimeout(tick, 22);
+    } else {
+      box.innerHTML = letterText;
+      btn.style.display = 'inline-block';
+    }
+  }
+  tick();
+}
+
+/* ---------- scene 2: reason cards ---------- */
+const reasons = [
+  "The way you remember little things about people you care about.",
+  "How you laugh at your own jokes before you finish telling them.",
+  "You call people out when something's not okay — including me, like now.",
+  "You still show up, even when it's hard.",
+  "You make ordinary days feel less ordinary."
+];
+let reasonIndex = 0;
+function startReasons(){
+  reasonIndex = 0;
+  renderReason();
+  document.getElementById('s2btn').style.display = 'none';
+  document.getElementById('reasonHint').style.display = 'block';
+}
+function renderReason(){
+  document.getElementById('reasonNum').textContent = String(reasonIndex+1).padStart(2,'0') + ' / ' + String(reasons.length).padStart(2,'0');
+  document.getElementById('reasonText').textContent = reasons[reasonIndex];
+  const card = document.querySelector('.reason-card');
+  card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
+}
+document.querySelector('.reason-card').addEventListener('click', ()=>{
+  reasonIndex++;
+  if(reasonIndex >= reasons.length){
+    reasonIndex = reasons.length-1;
+    document.getElementById('reasonHint').style.display = 'none';
+    document.getElementById('s2btn').style.display = 'inline-block';
+    return;
+  }
+  renderReason();
+});
+
+/* ---------- scene 3: not yet ---------- */
+function notYet(){
+  document.getElementById('notYetMsg').style.display = 'block';
+}
+
+/* ---------- confetti hearts ---------- */
+function burstConfetti(){
+  const emojis = ['🌸','💗','✨','🌷'];
+  for(let i=0;i<24;i++){
+    setTimeout(()=>{
+      const el = document.createElement('div');
+      el.className = 'confetti';
+      el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      el.style.left = Math.random()*100 + 'vw';
+      el.style.animationDuration = (2.5 + Math.random()*2) + 's';
+      el.style.fontSize = (14 + Math.random()*14) + 'px';
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(), 5000);
+    }, i*90);
+  }
+}
+
+/* ---------- background stars ---------- */
+const starsWrap = document.getElementById('stars');
+for(let i=0;i<40;i++){
+  const s = document.createElement('span');
+  s.style.left = Math.random()*100+'vw';
+  s.style.top = Math.random()*100+'vh';
+  s.style.animationDelay = (Math.random()*3)+'s';
+  starsWrap.appendChild(s);
+}
+</script>
+
+</body>
+</html>
